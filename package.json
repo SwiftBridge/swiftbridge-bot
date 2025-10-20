@@ -18,16 +18,16 @@
   "author": "SwiftBridge Team",
   "license": "MIT",
   "dependencies": {
-    "grammy": "^1.19.0",
+    "axios": "^1.6.0",
     "dotenv": "^16.3.1",
     "ethers": "^6.9.0",
-    "axios": "^1.6.0",
+    "grammy": "^1.19.0",
     "winston": "^3.11.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "typescript": "^5.0.0",
+    "nodemon": "^3.0.0",
     "ts-node": "^10.9.0",
-    "nodemon": "^3.0.0"
+    "typescript": "^5.0.0"
   }
 }
