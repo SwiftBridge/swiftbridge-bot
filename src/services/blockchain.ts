@@ -1,4 +1,4 @@
-import { ethers } from 'ethers';
+import { ethers, Contract } from 'ethers';
 import { config } from '../config/env';
 import {
   USER_REGISTRY_ABI,
@@ -13,10 +13,10 @@ class BlockchainService {
   private provider: ethers.JsonRpcProvider;
   private operatorWallet: ethers.Wallet;
   
-  private userRegistry: ethers.Contract;
-  private escrowManager: ethers.Contract;
-  private p2pTransfer: ethers.Contract;
-  private swapRouter: ethers.Contract;
+  private userRegistry: Contract;
+  private escrowManager: Contract;
+  private p2pTransfer: Contract;
+  private swapRouter: Contract;
 
   constructor() {
     this.provider = new ethers.JsonRpcProvider(config.rpcUrl);
@@ -53,10 +53,7 @@ class BlockchainService {
   // User Registry Methods
   async registerUsername(username: string, userAddress: string): Promise<string> {
     try {
-      const userWallet = new ethers.Wallet(ethers.Wallet.createRandom().privateKey, this.provider);
-      const userRegistryWithSigner = this.userRegistry.connect(userWallet);
-      
-      const tx = await userRegistryWithSigner.registerUsername(username);
+      const tx = await this.userRegistry.registerUsername(username) as any;
       const receipt = await tx.wait();
       
       logger.info(`Username registered: ${username} -> ${userAddress}`);
@@ -68,15 +65,15 @@ class BlockchainService {
   }
 
   async isUsernameRegistered(username: string): Promise<boolean> {
-    return await this.userRegistry.isUsernameRegistered(username);
+    return await this.userRegistry.isUsernameRegistered(username) as boolean;
   }
 
   async getAddressByUsername(username: string): Promise<string> {
-    return await this.userRegistry.getAddressByUsername(username);
+    return await this.userRegistry.getAddressByUsername(username) as string;
   }
 
   async hasUsername(address: string): Promise<boolean> {
-    return await this.userRegistry.hasUsername(address);
+    return await this.userRegistry.hasUsername(address) as boolean;
   }
 
   // Escrow Methods
@@ -88,23 +85,20 @@ class BlockchainService {
     paymentRef: string
   ): Promise<{ escrowId: bigint; txHash: string }> {
     try {
-      // First approve tokens
       const token = new ethers.Contract(tokenAddress, ERC20_ABI, this.operatorWallet);
-      const approveTx = await token.approve(config.contracts.escrowManager, amount);
+      const approveTx = await token.approve(config.contracts.escrowManager, amount) as any;
       await approveTx.wait();
       
-      // Create escrow
       const tx = await this.escrowManager.createBuyEscrow(
         userAddress,
         tokenAddress,
         amount,
         nairaAmount,
         paymentRef
-      );
+      ) as any;
       
       const receipt = await tx.wait();
       
-      // Get escrow ID from event
       const event = receipt.logs.find((log: any) => {
         try {
           return this.escrowManager.interface.parseLog(log)?.name === 'EscrowCreated';
@@ -114,7 +108,7 @@ class BlockchainService {
       });
       
       const parsedEvent = this.escrowManager.interface.parseLog(event);
-      const escrowId = parsedEvent?.args.escrowId;
+      const escrowId = parsedEvent?.args.escrowId as bigint;
       
       logger.info(`Buy escrow created: ${escrowId}`);
       return { escrowId, txHash: receipt.hash };
@@ -126,7 +120,7 @@ class BlockchainService {
 
   async releaseEscrow(escrowId: bigint): Promise<string> {
     try {
-      const tx = await this.escrowManager.releaseEscrow(escrowId);
+      const tx = await this.escrowManager.releaseEscrow(escrowId) as any;
       const receipt = await tx.wait();
       
       logger.info(`Escrow released: ${escrowId}`);
@@ -150,16 +144,13 @@ class BlockchainService {
     message: string
   ): Promise<{ transferId: bigint; txHash: string }> {
     try {
-      // User needs to approve tokens first - this would be done from their wallet
-      // For bot, we'll use operator wallet
       const token = new ethers.Contract(tokenAddress, ERC20_ABI, this.operatorWallet);
-      const approveTx = await token.approve(config.contracts.p2pTransfer, amount);
+      const approveTx = await token.approve(config.contracts.p2pTransfer, amount) as any;
       await approveTx.wait();
       
-      const tx = await this.p2pTransfer.sendToUsername(toUsername, tokenAddress, amount, message);
+      const tx = await this.p2pTransfer.sendToUsername(toUsername, tokenAddress, amount, message) as any;
       const receipt = await tx.wait();
       
-      // Get transfer ID from event
       const event = receipt.logs.find((log: any) => {
         try {
           return this.p2pTransfer.interface.parseLog(log)?.name === 'TransferSent';
@@ -169,7 +160,7 @@ class BlockchainService {
       });
       
       const parsedEvent = this.p2pTransfer.interface.parseLog(event);
-      const transferId = parsedEvent?.args.transferId;
+      const transferId = parsedEvent?.args.transferId as bigint;
       
       logger.info(`P2P transfer sent: ${transferId}`);
       return { transferId, txHash: receipt.hash };
@@ -180,7 +171,7 @@ class BlockchainService {
   }
 
   async getPendingTransferCount(username: string): Promise<bigint> {
-    return await this.p2pTransfer.getPendingTransferCount(username);
+    return await this.p2pTransfer.getPendingTransferCount(username) as bigint;
   }
 
   // Token Methods
@@ -190,7 +181,7 @@ class BlockchainService {
     }
     
     const token = new ethers.Contract(tokenAddress, ERC20_ABI, this.provider);
-    return await token.balanceOf(userAddress);
+    return await token.balanceOf(userAddress) as bigint;
   }
 
   async getTokenSymbol(tokenAddress: string): Promise<string> {
@@ -199,7 +190,7 @@ class BlockchainService {
     }
     
     const token = new ethers.Contract(tokenAddress, ERC20_ABI, this.provider);
-    return await token.symbol();
+    return await token.symbol() as string;
   }
 
   // Utility Methods

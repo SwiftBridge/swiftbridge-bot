@@ -83,7 +83,7 @@ export function formatTimestamp(timestamp: number): string {
  * Calculate slippage for swaps
  */
 export function calculateSlippage(amount: bigint, slippagePercent: number = 1): bigint {
-  const slippageBps = BigInt(slippagePercent * 100); // Convert to basis points
+  const slippageBps = BigInt(slippagePercent * 100);
   return (amount * (10000n - slippageBps)) / 10000n;
 }
 
