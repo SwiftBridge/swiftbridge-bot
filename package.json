@@ -1,0 +1,33 @@
+{
+  "name": "swiftbridge-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot for SwiftBridge - Crypto offramp/onramp on Base",
+  "main": "dist/bot.js",
+  "scripts": {
+    "dev": "nodemon --exec ts-node src/bot.ts",
+    "build": "tsc",
+    "start": "node dist/bot.js"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "crypto",
+    "base",
+    "defi"
+  ],
+  "author": "SwiftBridge Team",
+  "license": "MIT",
+  "dependencies": {
+    "grammy": "^1.19.0",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.9.0",
+    "axios": "^1.6.0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0",
+    "nodemon": "^3.0.0"
+  }
+}
